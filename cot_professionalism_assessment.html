@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COT Professionalism Self-Assessment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .chat-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .chat-header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+        
+        .chat-header p {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        
+        .message {
+            margin-bottom: 20px;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .bot-message {
+            background: white;
+            border-left: 4px solid #3498db;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .user-message {
+            background: #e3f2fd;
+            padding: 12px 18px;
+            border-radius: 10px;
+            margin-left: 50px;
+            border: 1px solid #bbdefb;
+        }
+        
+        .options-container {
+            margin-top: 15px;
+        }
+        
+        .option-btn {
+            display: block;
+            width: 100%;
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+        
+        .option-btn:hover {
+            background: #2980b9;
+            transform: translateY(-1px);
+        }
+        
+        .option-btn:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .rating-container {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .rating-btn {
+            background: #ecf0f1;
+            border: 2px solid #bdc3c7;
+            color: #2c3e50;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+        
+        .rating-btn:hover {
+            border-color: #3498db;
+            background: #ebf3fd;
+        }
+        
+        .rating-btn.selected {
+            background: #3498db;
+            color: white;
+            border-color: #2980b9;
+        }
+        
+        .progress-bar {
+            background: #ecf0f1;
+            height: 6px;
+            margin: 10px 20px;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .summary-card {
+            background: #f8f9fa;
+            border: 2px solid #3498db;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+        
+        .summary-title {
+            color: #2c3e50;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .score-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .score-item:last-child {
+            border-bottom: none;
+        }
+        
+        .score-value {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .restart-btn {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 20px;
+            width: 100%;
+            transition: background 0.3s ease;
+        }
+        
+        .restart-btn:hover {
+            background: #219a52;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h1>Critical Operations Technician Trainee</h1>
+            <p>Professionalism Self-Assessment Tool</p>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar"></div>
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+            <!-- Messages will be added here -->
+        </div>
+    </div>
+
+    <script>
+        class ProfessionalismAssessment {
+            constructor() {
+                this.currentStep = 0;
+                this.responses = {};
+                this.userInfo = this.parseUrlParams();
+                this.assessmentAreas = [
+                    {
+                        title: "Technical Competency & Learning Mindset",
+                        questions: [
+                            {
+                                text: "How would you rate your current technical knowledge of data center operations (electrical systems, cooling, BMS, etc.)?",
+                                type: "rating",
+                                scale: ["Beginner - Need significant training", "Basic - Some foundational knowledge", "Intermediate - Good understanding", "Advanced - Strong technical background", "Expert - Extensive experience"]
+                            },
+                            {
+                                text: "How do you typically approach learning new technical systems and procedures?",
+                                type: "multiple",
+                                options: [
+                                    "I actively seek out training materials and ask questions",
+                                    "I wait for formal training before attempting new tasks",
+                                    "I prefer hands-on learning with guidance",
+                                    "I research independently and practice when possible"
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        title: "Safety & Compliance Awareness",
+                        questions: [
+                            {
+                                text: "How important do you consider following safety protocols and procedures in a 24/7 critical operations environment?",
+                                type: "rating",
+                                scale: ["Somewhat important", "Important", "Very important", "Absolutely critical", "Non-negotiable priority"]
+                            },
+                            {
+                                text: "When you encounter a situation you're unsure about, what is your typical response?",
+                                type: "multiple",
+                                options: [
+                                    "I attempt to figure it out on my own first",
+                                    "I immediately ask a supervisor or experienced colleague",
+                                    "I consult documentation and procedures first, then ask for help",
+                                    "I avoid the situation until someone else handles it"
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        title: "Communication & Teamwork",
+                        questions: [
+                            {
+                                text: "How comfortable are you communicating technical information to team members, vendors, and clients?",
+                                type: "rating",
+                                scale: ["Very uncomfortable", "Somewhat uncomfortable", "Neutral", "Comfortable", "Very confident"]
+                            },
+                            {
+                                text: "In a shift-based 24/7 operation, how important is effective handover communication?",
+                                type: "rating",
+                                scale: ["Moderately important", "Important", "Very important", "Critical", "Essential for operations"]
+                            }
+                        ]
+                    },
+                    {
+                        title: "Attention to Detail & Documentation",
+                        questions: [
+                            {
+                                text: "How would you rate your attention to detail when conducting inspections and maintenance tasks?",
+                                type: "rating",
+                                scale: ["Need improvement", "Average", "Good", "Very good", "Exceptional"]
+                            },
+                            {
+                                text: "What is your approach to maintaining accurate work logs and documentation?",
+                                type: "multiple",
+                                options: [
+                                    "I document everything immediately as I complete tasks",
+                                    "I keep notes and update logs at the end of my shift",
+                                    "I rely on memory and document major items only",
+                                    "I sometimes forget to document completed work"
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        title: "Adaptability & Problem-Solving",
+                        questions: [
+                            {
+                                text: "How do you handle unexpected situations or equipment alarms during your shift?",
+                                type: "multiple",
+                                options: [
+                                    "I follow established procedures and escalate when appropriate",
+                                    "I try to solve problems independently first",
+                                    "I immediately contact senior technicians for guidance",
+                                    "I assess the situation and take measured steps based on my training"
+                                ]
+                            },
+                            {
+                                text: "How comfortable are you working in a fast-paced, high-pressure environment?",
+                                type: "rating",
+                                scale: ["Very uncomfortable", "Uncomfortable", "Neutral", "Comfortable", "Thrive under pressure"]
+                            }
+                        ]
+                    },
+                    {
+                        title: "Customer Service & Professional Demeanor",
+                        questions: [
+                            {
+                                text: "When escorting clients or vendors, how important is maintaining a professional demeanor?",
+                                type: "rating",
+                                scale: ["Somewhat important", "Important", "Very important", "Critical", "Represents company image"]
+                            },
+                            {
+                                text: "How do you typically handle client inquiries about data center operations?",
+                                type: "multiple",
+                                options: [
+                                    "I answer what I know and direct them to appropriate personnel for other questions",
+                                    "I refer all questions to senior staff members",
+                                    "I provide detailed explanations based on my knowledge",
+                                    "I take notes and follow up with proper information later"
+                                ]
+                            }
+                        ]
+                    }
+                ];
+                this.init();
+            }
+
+            parseUrlParams() {
+                const urlParams = new URLSearchParams(window.location.search);
+                return {
+                    user_id: urlParams.get('user_id'),
+                    user_name: urlParams.get('user_name'),
+                    course_id: urlParams.get('course_id'),
+                    assignment_id: urlParams.get('assignment_id')
+                };
+            }
+
+            init() {
+                const welcomeMsg = this.userInfo.user_name 
+                    ? `Hello ${this.userInfo.user_name}! Welcome to the Critical Operations Technician Trainee Professionalism Self-Assessment.`
+                    : "Hello! Welcome to the Critical Operations Technician Trainee Professionalism Self-Assessment.";
+                
+                this.addMessage(welcomeMsg, "bot");
+                setTimeout(() => {
+                    this.addMessage("This assessment will help you evaluate your readiness and identify areas for professional development in your role as a COT trainee.", "bot");
+                    setTimeout(() => {
+                        this.addMessage("The assessment covers 6 key areas: Technical Competency, Safety Awareness, Communication, Attention to Detail, Adaptability, and Customer Service.", "bot");
+                        setTimeout(() => {
+                            this.showStartOption();
+                        }, 1000);
+                    }, 1500);
+                }, 1000);
+            }
+
+            showStartOption() {
+                const optionsHtml = `
+                    <div class="options-container">
+                        <button class="option-btn" onclick="assessment.startAssessment()">
+                            Begin Assessment (${this.getTotalQuestions()} questions)
+                        </button>
+                    </div>
+                `;
+                this.addMessage("Are you ready to begin?", "bot", optionsHtml);
+            }
+
+            getTotalQuestions() {
+                return this.assessmentAreas.reduce((total, area) => total + area.questions.length, 0);
+            }
+
+            startAssessment() {
+                this.addMessage("Let's begin! I'll guide you through each area of professionalism.", "bot");
+                setTimeout(() => {
+                    this.showNextQuestion();
+                }, 500);
+            }
+
+            showNextQuestion() {
+                const currentArea = this.getCurrentArea();
+                const currentQuestion = this.getCurrentQuestion();
+                
+                if (!currentArea || !currentQuestion) {
+                    this.showResults();
+                    return;
+                }
+
+                const areaIndex = this.getAreaIndex();
+                const questionIndex = this.getQuestionIndex();
+                const progress = ((this.currentStep + 1) / this.getTotalQuestions()) * 100;
+                
+                document.getElementById('progressBar').style.width = progress + '%';
+
+                setTimeout(() => {
+                    this.addMessage(`**${currentArea.title}** (Question ${questionIndex + 1}/${currentArea.questions.length})`, "bot");
+                    
+                    setTimeout(() => {
+                        if (currentQuestion.type === "rating") {
+                            this.showRatingQuestion(currentQuestion);
+                        } else if (currentQuestion.type === "multiple") {
+                            this.showMultipleChoiceQuestion(currentQuestion);
+                        }
+                    }, 500);
+                }, 300);
+            }
+
+            showRatingQuestion(question) {
+                const buttonsHtml = question.scale.map((option, index) => 
+                    `<button class="rating-btn" onclick="assessment.recordResponse(${index + 1}, '${option}')">${index + 1} - ${option}</button>`
+                ).join('');
+
+                const optionsHtml = `
+                    <div class="options-container">
+                        <div class="rating-container">
+                            ${buttonsHtml}
+                        </div>
+                    </div>
+                `;
+                
+                this.addMessage(question.text, "bot", optionsHtml);
+            }
+
+            showMultipleChoiceQuestion(question) {
+                const buttonsHtml = question.options.map((option, index) => 
+                    `<button class="option-btn" onclick="assessment.recordResponse('${String.fromCharCode(65 + index)}', '${option}')">${String.fromCharCode(65 + index)}) ${option}</button>`
+                ).join('');
+
+                const optionsHtml = `<div class="options-container">${buttonsHtml}</div>`;
+                
+                this.addMessage(question.text, "bot", optionsHtml);
+            }
+
+            recordResponse(value, text) {
+                this.responses[this.currentStep] = { value, text, area: this.getAreaIndex() };
+                
+                this.addMessage(text, "user");
+                
+                // Disable all buttons
+                const buttons = document.querySelectorAll('.option-btn, .rating-btn');
+                buttons.forEach(btn => btn.disabled = true);
+                
+                this.currentStep++;
+                
+                setTimeout(() => {
+                    this.showNextQuestion();
+                }, 800);
+            }
+
+            getCurrentArea() {
+                let questionCount = 0;
+                for (let area of this.assessmentAreas) {
+                    if (this.currentStep < questionCount + area.questions.length) {
+                        return area;
+                    }
+                    questionCount += area.questions.length;
+                }
+                return null;
+            }
+
+            getCurrentQuestion() {
+                let questionCount = 0;
+                for (let area of this.assessmentAreas) {
+                    if (this.currentStep < questionCount + area.questions.length) {
+                        return area.questions[this.currentStep - questionCount];
+                    }
+                    questionCount += area.questions.length;
+                }
+                return null;
+            }
+
+            getAreaIndex() {
+                let questionCount = 0;
+                for (let i = 0; i < this.assessmentAreas.length; i++) {
+                    if (this.currentStep < questionCount + this.assessmentAreas[i].questions.length) {
+                        return i;
+                    }
+                    questionCount += this.assessmentAreas[i].questions.length;
+                }
+                return -1;
+            }
+
+            getQuestionIndex() {
+                let questionCount = 0;
+                for (let area of this.assessmentAreas) {
+                    if (this.currentStep < questionCount + area.questions.length) {
+                        return this.currentStep - questionCount;
+                    }
+                    questionCount += area.questions.length;
+                }
+                return -1;
+            }
+
+            calculateAreaScores() {
+                const areaScores = {};
+                
+                this.assessmentAreas.forEach((area, areaIndex) => {
+                    const areaResponses = Object.values(this.responses).filter(r => r.area === areaIndex);
+                    const numericResponses = areaResponses.filter(r => typeof r.value === 'number');
+                    
+                    if (numericResponses.length > 0) {
+                        const average = numericResponses.reduce((sum, r) => sum + r.value, 0) / numericResponses.length;
+                        areaScores[area.title] = Math.round(average * 20); // Convert to percentage
+                    } else {
+                        areaScores[area.title] = 'N/A';
+                    }
+                });
+                
+                return areaScores;
+            }
+
+            showResults() {
+                this.addMessage("Thank you for completing the assessment! Here are your results:", "bot");
+                
+                setTimeout(() => {
+                    const scores = this.calculateAreaScores();
+                    const overallScore = Math.round(Object.values(scores).filter(s => s !== 'N/A').reduce((sum, score) => sum + score, 0) / Object.values(scores).filter(s => s !== 'N/A').length);
+                    
+                    let summaryHtml = `
+                        <div class="summary-card">
+                            <div class="summary-title">Professional Readiness Assessment Results</div>
+                            <div class="score-item">
+                                <span><strong>Overall Professional Readiness Score</strong></span>
+                                <span class="score-value">${overallScore}%</span>
+                            </div>
+                    `;
+                    
+                    Object.entries(scores).forEach(([area, score]) => {
+                        summaryHtml += `
+                            <div class="score-item">
+                                <span>${area}</span>
+                                <span class="score-value">${score}${typeof score === 'number' ? '%' : ''}</span>
+                            </div>
+                        `;
+                    });
+                    
+                    summaryHtml += `
+                        </div>
+                        <button class="restart-btn" onclick="assessment.restart()">Take Assessment Again</button>
+                    `;
+                    
+                    this.addMessage("", "bot", summaryHtml);
+                    
+                    setTimeout(() => {
+                        this.showRecommendations(overallScore);
+                    }, 1000);
+                }, 1000);
+            }
+
+            showRecommendations(overallScore) {
+                let recommendations = "";
+                
+                if (overallScore >= 80) {
+                    recommendations = "Excellent! You demonstrate strong professional readiness for the COT role. Focus on continuous learning and maintain your high standards in safety and technical competency.";
+                } else if (overallScore >= 60) {
+                    recommendations = "Good foundation! Consider additional training in areas where you scored lower, particularly in technical systems and safety procedures. Seek mentorship opportunities.";
+                } else {
+                    recommendations = "There's room for growth. Focus on building technical knowledge, safety awareness, and communication skills. Consider additional training before starting your COT role.";
+                }
+                
+                this.addMessage(recommendations, "bot");
+                
+                setTimeout(() => {
+                    this.addMessage("Remember: This self-assessment is a learning tool to help identify development areas. Your actual performance will be evaluated through formal training and on-the-job experience.", "bot");
+                }, 1500);
+            }
+
+            restart() {
+                this.currentStep = 0;
+                this.responses = {};
+                document.getElementById('chatMessages').innerHTML = '';
+                document.getElementById('progressBar').style.width = '0%';
+                this.init();
+            }
+
+            addMessage(text, type, additionalHtml = "") {
+                const messagesDiv = document.getElementById('chatMessages');
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${type}-message`;
+                
+                if (text) {
+                    messageDiv.innerHTML = `${text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}${additionalHtml}`;
+                } else {
+                    messageDiv.innerHTML = additionalHtml;
+                }
+                
+                messagesDiv.appendChild(messageDiv);
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            }
+        }
+
+        // Initialize the assessment
+        const assessment = new ProfessionalismAssessment();
+    </script>
+</body>
+</html>
